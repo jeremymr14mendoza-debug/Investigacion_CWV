@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>❌ CWV — Versión MALA</title>
+
+  <!-- ❌ LCP: fuente cargada bloqueante (sin font-display) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=block">
+
+  <style>
+    /* ❌ CSS no crítico mezclado con crítico — todo llega junto */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: #0d0d0d;
+      color: #f0ece3;
+      overflow-x: hidden;
+    }
+
+    /* ❌ CLS: el banner no tiene height reservada; cuando carga empuja todo */
+    .top-banner {
+      background: #b5451b;
+      color: white;
+      text-align: center;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      /* ❌ sin height fija — se inserta dinámicamente y desplaza el layout */
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 2rem;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: #e8c97a;
+    }
+
+    nav a {
+      color: #aaa;
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+    }
+
+    /* ❌ LCP: imagen hero sin width/height — no hay aspect-ratio reservado */
+    .hero {
+      position: relative;
+      width: 100%;
+      /* ❌ sin min-height declarada, espera a que cargue la imagen */
+    }
+
+    .hero img {
+      width: 100%;
+      /* ❌ sin height explícita ni aspect-ratio → CLS al cargar */
+      display: block;
+      /* ❌ sin loading="eager" explícito ni fetchpriority="high" */
+    }
+
+    .hero-overlay {
+      position: absolute;
+      bottom: 2rem;
+      left: 2rem;
+    }
+
+    .hero-overlay h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 4.5rem);
+      line-height: 1.1;
+      color: #fff;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.8);
+    }
+
+    /* ❌ CLS: sección de ads sin dimensiones fijas */
+    .ad-block {
+      /* ❌ sin min-height reservada — aparece dinámicamente */
+      background: #1a1a1a;
+      border: 1px dashed #444;
+      text-align: center;
+      color: #555;
+      font-size: 0.75rem;
+      padding: 0.5rem;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+      padding: 3rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #1c1c1c;
+      border: 1px solid #2e2e2e;
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .card:hover { transform: translateY(-4px); }
+
+    /* ❌ CLS: imágenes de tarjetas sin aspect-ratio */
+    .card img {
+      width: 100%;
+      /* ❌ sin height ni aspect-ratio */
+      display: block;
+    }
+
+    .card-body { padding: 1rem; }
+
+    .card-body h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      margin-bottom: 0.4rem;
+      color: #e8c97a;
+    }
+
+    .card-body p { font-size: 0.85rem; color: #888; line-height: 1.5; }
+    .card-body .price { font-size: 1.2rem; font-weight: 700; color: #fff; margin-top: 0.8rem; }
+
+    /* ❌ INP: botón con listener que bloquea el hilo principal */
+    .btn-add {
+      width: 100%;
+      padding: 0.7rem;
+      margin-top: 0.8rem;
+      background: #b5451b;
+      color: white;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-add:active { background: #8f3614; }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid #2a2a2a;
+      color: #555;
+      font-size: 0.8rem;
+    }
+
+    /* Spinner visible mientras JS bloquea */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: white;
+    }
+    .loading-overlay.active { display: flex; }
+  </style>
+</head>
+<body>
+
+  <!-- ❌ CLS: banner inyectado con JS después de render -->
+  <div class="top-banner" id="banner"></div>
+
+  <header>
+    <div class="logo">Ébano</div>
+    <nav>
+      <a href="#">Colección</a>
+      <a href="#">Nosotros</a>
+      <a href="#">Contacto</a>
+    </nav>
+  </header>
+
+  <!-- ❌ LCP: imagen sin fetchpriority, sin dimensiones, lazy por defecto del browser -->
+  <section class="hero">
+    <img
+      src="https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=1600&q=80"
+      alt="Hero de tienda"
+    >
+    <div class="hero-overlay">
+      <h1>Artesanía<br>Atemporal</h1>
+    </div>
+  </section>
+
+  <!-- ❌ CLS: bloque de anuncio sin espacio reservado -->
+  <div class="ad-block" id="ad-container">Cargando anuncio…</div>
+
+  <section class="products" id="products-grid">
+    <!-- ❌ productos inyectados por JS tarde (bloquea LCP también) -->
+  </section>
+
+  <footer>© 2026 Ébano Studio · Todos los derechos reservados</footer>
+
+  <div class="loading-overlay" id="overlay">Procesando…</div>
+
+  <!-- ❌ scripts síncronos en el <head> hubieran sido peor, pero estos
+       también bloquean porque son render-blocking tasks largas -->
+
+  <script>
+    // ❌ LCP: tarea larga síncrona que bloquea el hilo principal al inicio
+    // Simula parsing pesado o librerías enormes
+    const start = Date.now();
+    while (Date.now() - start < 1800) { /* bloqueo intencional de 1.8s */ }
+
+    // ❌ CLS: banner insertado DESPUÉS de que el layout ya se pintó
+    setTimeout(() => {
+      document.getElementById('banner').textContent =
+        '🎁  ENVÍO GRATIS en pedidos mayores a $50 · Usa el código BIENVENIDO';
+      document.getElementById('banner').style.padding = '0.6rem';
+    }, 500);
+
+    // ❌ CLS: anuncio con tamaño variable aparece después
+    setTimeout(() => {
+      const ad = document.getElementById('ad-container');
+      ad.innerHTML = `
+        <div style="height:90px; background:#222; display:flex; align-items:center;
+                    justify-content:center; color:#777; font-size:0.8rem;">
+          PUBLICIDAD · 728×90
+        </div>`;
+    }, 1200);
+
+    // Productos — inyectados tarde, causan más CLS
+    const items = [
+      { name: 'Silla Wabi', price: '$340', desc: 'Fresno macizo con acabado natural al aceite.' },
+      { name: 'Mesa Río',   price: '$890', desc: 'Nogal americano, patas de acero negro mate.' },
+      { name: 'Lámpara Arc', price: '$210', desc: 'Cobre oxidado con tulipa de lino crudo.' },
+      { name: 'Repisa Oak', price: '$145', desc: 'Roble blanco, bordes sin lijar.' },
+      { name: 'Taburete V', price: '$195', desc: 'Cedro torneado a mano, asiento trenzado.' },
+      { name: 'Marco Ebony', price: '$75', desc: 'Ébano africano sostenible, vidrio antirreflejo.' },
+    ];
+
+    const imgs = [
+      'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=70',
+      'https://images.unsplash.com/photo-1526289034009-0240ddb68ce3?w=400&q=70',
+      'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400&q=70',
+      'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=400&q=70',
+      'https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&q=70',
+      'https://images.unsplash.com/photo-1472289065668-ce650ac443d2?w=400&q=70',
+    ];
+
+    const grid = document.getElementById('products-grid');
+    items.forEach((item, i) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${imgs[i]}" alt="${item.name}">
+        <div class="card-body">
+          <h3>${item.name}</h3>
+          <p>${item.desc}</p>
+          <div class="price">${item.price}</div>
+          <button class="btn-add" data-name="${item.name}">Agregar al carrito</button>
+        </div>`;
+      grid.appendChild(card);
+    });
+
+    // ❌ INP: onClick con tarea larga síncrona → congela la UI
+    document.querySelectorAll('.btn-add').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const overlay = document.getElementById('overlay');
+        overlay.classList.add('active');
+
+        // ❌ trabajo síncrono pesado en el hilo principal
+        const t = Date.now();
+        while (Date.now() - t < 1200) { /* bloqueo intencional de 1.2s */ }
+
+        overlay.classList.remove('active');
+        btn.textContent = '✓ Añadido';
+        btn.style.background = '#2e7d32';
+      });
+    });
+  </script>
+
+  <!-- Etiqueta de diagnóstico visible -->
+  <div style="position:fixed;bottom:1rem;right:1rem;background:#b5451b;color:white;
+              padding:0.5rem 1rem;font-size:0.75rem;border-radius:4px;z-index:1000;
+              font-family:monospace;">
+    ❌ Versión MALA — abre Lighthouse
+  </div>
+
+</body>
+</html>
